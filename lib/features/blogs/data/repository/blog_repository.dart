@@ -1,0 +1,49 @@
+import 'dart:io';
+
+import 'package:blog_app/cors/failure/exception.dart';
+import 'package:blog_app/cors/failure/failure.dart';
+import 'package:blog_app/features/blogs/data/datasource/blog_remote_data_source.dart';
+import 'package:blog_app/features/blogs/data/models/blog_model.dart';
+import 'package:blog_app/features/blogs/domain/entities/blog.dart';
+import 'package:blog_app/features/blogs/domain/repository/blog_repository.dart';
+import 'package:fpdart/src/either.dart';
+import 'package:uuid/uuid.dart';
+
+class BlogRepositoryImpl implements BlogRepository {
+  final BlogRemoteDataSource blogRemoteDataSource;
+
+  BlogRepositoryImpl({required this.blogRemoteDataSource});
+  @override
+  Future<Either<Failure, Blog>> uploadBlog({
+    required File image,
+    required String title,
+    required String content,
+    required String posterId,
+    required List<String> topics,
+  }) async {
+   try{
+     BlogModel blogModel = BlogModel(
+       id: const Uuid().v1(),
+       poster_id: posterId,
+       title: title,
+       content: content,
+       imageUrl: '',
+       topics: topics,
+       updatedAt: DateTime.now(),
+     );
+
+     final imageUrl = await blogRemoteDataSource.uploadBlogImage(image: image, blog: blogModel);
+
+     blogModel = blogModel.copyWith(
+       imageUrl: imageUrl
+     );
+
+     final uploadedBlog = await blogRemoteDataSource.uploadBlog(blogModel);
+     return right(uploadedBlog);
+   }on ServerException catch(e){
+     return left(Failure(e.message));
+   }
+
+
+  }
+}
