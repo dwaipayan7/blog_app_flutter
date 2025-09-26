@@ -1,6 +1,7 @@
-import 'package:blog_app/cors/failure/failure.dart';
-import 'package:blog_app/features/auth/domain/entity/user.dart';
 import 'package:fpdart/fpdart.dart';
+import '../../../../cors/common/entities/user.dart';
+import '../../../../cors/failure/failure.dart';
+
 
 abstract interface class AuthRepository {
   Future<Either<Failure, User>> signUpWithEmailPassword({
@@ -8,6 +9,7 @@ abstract interface class AuthRepository {
     required String email,
     required String password,
   });
+
   Future<Either<Failure, User>> loginWithEmailPassword({
     required String email,
     required String password,

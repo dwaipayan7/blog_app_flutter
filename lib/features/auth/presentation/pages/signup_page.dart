@@ -1,160 +1,146 @@
-import 'package:blog_app/cors/theme/app_pallete.dart';
-import 'package:blog_app/features/auth/presentation/pages/signin_page.dart';
-import 'package:blog_app/features/auth/presentation/widgets/auth_field.dart';
-import 'package:blog_app/features/auth/presentation/widgets/auth_gradient_button.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import '../../../../cors/theme/app_pallete.dart';
+import '../../../../cors/utils/utils.dart';
+import '../../../blogs/presentation/pages/blog_page.dart';
 import '../bloc/auth_bloc.dart';
+import '../widget/auth_field.dart';
+import '../widget/auth_gradient_button.dart';
+import 'login_page.dart';
 
-class SignUpPage extends StatefulWidget {
-  static route() => MaterialPageRoute(builder: (context) => const SignUpPage());
-  const SignUpPage({super.key});
+class SignupPage extends StatefulWidget {
+  static route() => MaterialPageRoute(
+        builder: (_) => SignupPage(),
+      );
+  const SignupPage({super.key});
 
   @override
-  State<SignUpPage> createState() => _SignUpPageState();
+  State<SignupPage> createState() => _SignupPageState();
 }
 
-class _SignUpPageState extends State<SignUpPage> {
-  final formKey = GlobalKey<FormState>();
+class _SignupPageState extends State<SignupPage> {
   final emailController = TextEditingController();
-  final nameController = TextEditingController();
   final passwordController = TextEditingController();
+  final nameController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
 
   @override
   void dispose() {
-    emailController.dispose();
-    nameController.dispose();
-    passwordController.dispose();
     super.dispose();
-  }
-
-  void onSubmit() {
-    if (formKey.currentState!.validate()) {
-      context.read<AuthBloc>().add(
-        AuthSignUp(
-          email: emailController.text.trim(),
-          name: nameController.text.trim(),
-          password: passwordController.text.trim(),
-        ),
-      );
-    }
+    emailController.dispose();
+    passwordController.dispose();
+    nameController.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // formKey.currentState!.validate();
     return Scaffold(
-      appBar: AppBar(),
-      body: BlocConsumer<AuthBloc, AuthState>(
-        listener: (context, state) {
-          if (state is AuthSuccess) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text('Sign up successful!')));
-            Navigator.pushReplacement(context, SignInPage.route());
-          } else if (state is AuthFailure) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.error)));
-          }
-        },
-        builder: (context, state) {
-          if (state is AuthLoading) {
-            return Center(child: CupertinoActivityIndicator());
-          }
-          return SafeArea(
-            child: SingleChildScrollView(
-              physics: NeverScrollableScrollPhysics(),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: 400,
-                    minHeight:
-                        MediaQuery.of(context).size.height - kToolbarHeight,
-                  ),
-                  child: Form(
-                    key: formKey,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: 30),
-                          Text(
-                            "Sign Up.",
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 48,
-                            ),
-                          ),
-                          const SizedBox(height: 30),
-                          AuthField(
-                            hintText: "Name",
-                            textEditingController: nameController,
-                          ),
-                          const SizedBox(height: 15),
-                          AuthField(
-                            hintText: "Email",
-                            textEditingController: emailController,
-                          ),
-                          const SizedBox(height: 15),
-                          AuthField(
-                            hintText: "Password",
-                            textEditingController: passwordController,
-                            isObscureText: true,
-                          ),
-                          const SizedBox(height: 25),
-                          BlocBuilder<AuthBloc, AuthState>(
-                            builder: (context, state) {
-                              if (state is AuthLoading) {
-                                return const Center(
-                                  child: CircularProgressIndicator(),
-                                );
-                              }
-                              return AuthGradientButton(
-                                onPressed: onSubmit,
-                                text: 'Sign Up',
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 20),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.push(context, SignInPage.route());
-                            },
-                            child: RichText(
-                              textAlign: TextAlign.center,
-                              text: TextSpan(
-                                text: "Already have an account?",
-                                style: Theme.of(context).textTheme.titleMedium,
-                                children: [
-                                  TextSpan(
-                                    text: " Sign In",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium!
-                                        .copyWith(
-                                          color: AppPallete.gradient2,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 30),
-                        ],
-                      ),
+      body: Padding(
+        padding: const EdgeInsets.all(15.0),
+        child: BlocConsumer<AuthBloc, AuthState>(
+          listener: (context, state) {
+           if(state is AuthFailure){
+
+           }
+          },
+          builder: (context, state) {
+
+            if(state is AuthLoading){
+                return CupertinoActivityIndicator();
+            }
+            
+            if(state is AuthFailure){
+              showSnackBar(context, state.message);
+            }else if (state is AuthSuccess) {
+              Navigator.pushAndRemoveUntil(
+                context,
+                BlogPage.route(),
+                    (route) => false,
+              );
+            }
+
+            return Form(
+              key: formKey,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Sign Up.",
+                    style: TextStyle(
+                      fontSize: 50,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
+                  SizedBox(
+                    height: 30,
+                  ),
+                  AuthField(
+                    hintText: 'Name',
+                    controller: nameController,
+                  ),
+                  SizedBox(
+                    height: 15,
+                  ),
+                  AuthField(
+                    hintText: 'Email',
+                    controller: emailController,
+                  ),
+                  SizedBox(
+                    height: 15,
+                  ),
+                  AuthField(
+                    hintText: 'Password',
+                    controller: passwordController,
+                    isObscureText: true,
+                  ),
+                  SizedBox(
+                    height: 20,
+                  ),
+                  AuthGradientButton(
+                    onTap: () {
+                      if (formKey.currentState!.validate()) {
+                        context.read<AuthBloc>().add(
+                              AuthSignUp(
+                                name: nameController.text.trim(),
+                                email: emailController.text.trim(),
+                                password: passwordController.text.trim(),
+                              ),
+                            );
+                      }
+                    },
+                    buttonText: 'Sign Up',
+                  ),
+                  SizedBox(
+                    height: 20,
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(context, LoginPage.route());
+                    },
+                    child: RichText(
+                      text: TextSpan(
+                          text: "Already have an account? ",
+                          style: Theme.of(context).textTheme.titleMedium,
+                          children: [
+                            TextSpan(
+                              text: "Sign In",
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium!
+                                  .copyWith(
+                                      color: AppPallete.gradient2,
+                                      fontWeight: FontWeight.bold),
+                            )
+                          ]),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

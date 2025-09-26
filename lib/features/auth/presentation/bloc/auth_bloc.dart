@@ -1,14 +1,12 @@
-
-import 'package:blog_app/features/auth/domain/usecases/current_user.dart';
-import 'package:blog_app/features/auth/domain/usecases/user_login.dart';
-import 'package:blog_app/features/auth/domain/usecases/user_sign_up.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'dart:async';
+import 'package:bloc/bloc.dart';
+import 'package:meta/meta.dart';
 import '../../../../cors/common/cubit/app_user_cubit.dart';
+import '../../../../cors/common/entities/user.dart';
 import '../../../../cors/usecase/usecase.dart';
-import '../../domain/entity/user.dart';
-
+import '../../domain/usecase/current_user.dart';
+import '../../domain/usecase/user_login.dart';
+import '../../domain/usecase/user_signup.dart';
 part 'auth_event.dart';
 part 'auth_state.dart';
 
@@ -17,56 +15,56 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final UserLogin _userLogin;
   final CurrentUser _currentUser;
   final AppUserCubit _appUserCubit;
-  AuthBloc({
-    required UserSignUp userSignUp,
-    required UserLogin userLogin,
-    required CurrentUser currentUser,
-    required AppUserCubit appUserCubit,
-  })  : _userSignUp = userSignUp,
+  AuthBloc(
+      {required UserSignUp userSignup,
+      required UserLogin userLogin,
+      required CurrentUser currentUser,
+      required AppUserCubit appUserCubit
+      })
+      : _userSignUp = userSignup,
         _userLogin = userLogin,
         _currentUser = currentUser,
         _appUserCubit = appUserCubit,
         super(AuthInitial()) {
-    on<AuthEvent>((_, emit) => emit(AuthLoading()));
     on<AuthSignUp>(_onAuthSignUp);
     on<AuthLogin>(_onAuthLogin);
     on<AuthIsUserLoggedIn>(_isUserLoggedIn);
+
   }
 
   void _isUserLoggedIn(
-      AuthIsUserLoggedIn event,
-      Emitter<AuthState> emit,
-      ) async {
+      AuthIsUserLoggedIn event, Emitter<AuthState> emit) async {
     final res = await _currentUser(NoParams());
 
     res.fold(
-          (l) => emit(AuthFailure(error: l.message)),
-          (r) => _emitAuthSuccess(r, emit),
+      (l) => emit(AuthFailure(message: l.toString())),
+      (r) {
+        print(r.name);
+        print(r.email);
+        _emitAuthSuccess(r, emit);
+      }
     );
   }
 
-  void _onAuthSignUp(
-      AuthSignUp event,
-      Emitter<AuthState> emit,
-      ) async {
-    final res = await _userSignUp(
-      UserSignUpParams(
-        email: event.email,
-        password: event.password,
-        name: event.name,
-      ),
-    );
+  FutureOr<void> _onAuthSignUp(
+      AuthSignUp event, Emitter<AuthState> emit) async {
+    emit(AuthLoading());
+
+    final res = await _userSignUp(UserSignUpParams(
+      name: event.name,
+      email: event.email,
+      password: event.password,
+    ));
 
     res.fold(
-          (failure) => emit(AuthFailure(error: failure.message )),
-          (user) => _emitAuthSuccess(user, emit),
+      (failure) => emit(AuthFailure(message: failure.toString())),
+      (user) => _emitAuthSuccess(user, emit),
     );
   }
 
-  void _onAuthLogin(
-      AuthLogin event,
-      Emitter<AuthState> emit,
-      ) async {
+  FutureOr<void> _onAuthLogin(AuthLogin event, Emitter<AuthState> emit) async {
+    emit(AuthLoading());
+
     final res = await _userLogin(
       UserLoginParams(
         email: event.email,
@@ -75,16 +73,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
 
     res.fold(
-          (l) => emit(AuthFailure(error:l.message)),
-          (r) => _emitAuthSuccess(r, emit),
+      (l) => emit(AuthFailure(message: l.toString())),
+      (r) => _emitAuthSuccess(r, emit)
     );
   }
 
-  void _emitAuthSuccess(
-      User user,
-      Emitter<AuthState> emit,
-      ) {
+  void _emitAuthSuccess(User user, Emitter<AuthState> emit){
+    emit(AuthLoading());
     _appUserCubit.updateUser(user);
-    emit(AuthSuccess( user: user));
+    emit(AuthSuccess(user: user),);
   }
+
 }

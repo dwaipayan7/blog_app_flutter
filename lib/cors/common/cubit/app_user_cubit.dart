@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
-import 'package:blog_app/features/auth/domain/entity/user.dart';
 import 'package:meta/meta.dart';
+
+import '../entities/user.dart';
 
 part 'app_user_state.dart';
 
